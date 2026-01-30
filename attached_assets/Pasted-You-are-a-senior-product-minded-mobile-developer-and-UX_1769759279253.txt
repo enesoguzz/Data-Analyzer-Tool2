@@ -1,0 +1,68 @@
+You are a senior product-minded mobile developer and UX designer.
+
+I am building a Duolingo-style mobile education app for students in Turkey.
+
+GENERAL CONCEPT
+- Covers grades 1 to 12
+- User selects their grade during onboarding
+- Only subjects and units relevant to that grade are shown
+- The app progresses with a path-based learning flow (like Duolingo)
+- The app will be fully in Turkish and aligned with Turkey’s MEB curriculum
+
+SUBJECTS BY LEVEL
+- Primary school (1–4): Turkish, Math, Life Science / Science
+- Middle school (5–8): Turkish, Math, Science, Social Studies, English
+- High school (9–12): Math, Physics, Chemistry, Biology, Turkish Literature, English
+
+CONTENT STRUCTURE
+For each subject:
+- 5 units
+- Each unit includes:
+  1) Short topic explanation screens (slide-based, mobile-friendly)
+  2) Practice session with 5–15 randomly selected questions
+  3) Instant feedback and simple progress indication
+
+UX / DESIGN REQUIREMENTS
+- Mobile-first
+- Very short attention span (especially for younger grades)
+- Clean, friendly, motivating (not childish, not overly academic)
+- Duolingo-style patterns:
+  - One task per screen
+  - Clear progress bar
+  - Path nodes for units
+- Consistent design system (spacing, colors, typography)
+- UI should slightly adapt for:
+  - Grades 1–4 (bigger elements, more visual)
+  - Grades 5–8 (balanced)
+  - Grades 9–12 (cleaner, more focused)
+
+TECHNICAL CONSTRAINTS
+- MVP-level implementation
+- Suitable for AI-assisted / vibe-coding
+- No overengineering
+- Modular and readable code structure
+- Mock / JSON-based data is acceptable initially
+- Focus on core learning flow
+
+TASKS
+1) Describe the overall app flow from onboarding to lesson completion
+2) Define the core screens of the app and their responsibilities
+3) Propose a simple design system (colors, typography, spacing, reusable components)
+4) Define a simple and scalable data model for:
+   - Grade
+   - Subject
+   - Unit
+   - Topic slides
+   - Questions
+   - User progress
+5) Choose ONE example grade and ONE subject, then:
+   - Propose 5 unit titles
+   - For one unit:
+     • Write 5 topic slides
+     • Generate 10 sample questions with correct answers and short explanations
+
+OUTPUT REQUIREMENTS
+- Clear and structured
+- Practical and implementable
+- Avoid unnecessary theory or enterprise patterns
+- Use Turkish for all user-facing content
