@@ -1,21 +1,30 @@
 import React, { ReactNode } from "react";
-import { StyleSheet, Pressable, ViewStyle, StyleProp } from "react-native";
+import { StyleSheet, Pressable, ViewStyle, StyleProp, ActivityIndicator } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   WithSpringConfig,
 } from "react-native-reanimated";
+import * as Haptics from "expo-haptics";
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { BorderRadius, Spacing } from "@/constants/theme";
+import { BorderRadius, Spacing, Colors } from "@/constants/theme";
+
+type ButtonVariant = "primary" | "secondary" | "outline" | "ghost";
+type ButtonSize = "small" | "medium" | "large";
 
 interface ButtonProps {
   onPress?: () => void;
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
+  loading?: boolean;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  fullWidth?: boolean;
+  haptic?: boolean;
 }
 
 const springConfig: WithSpringConfig = {
@@ -33,8 +42,13 @@ export function Button({
   children,
   style,
   disabled = false,
+  loading = false,
+  variant = "primary",
+  size = "medium",
+  fullWidth = true,
+  haptic = true,
 }: ButtonProps) {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
@@ -42,51 +56,125 @@ export function Button({
   }));
 
   const handlePressIn = () => {
-    if (!disabled) {
-      scale.value = withSpring(0.98, springConfig);
+    if (!disabled && !loading) {
+      scale.value = withSpring(0.97, springConfig);
     }
   };
 
   const handlePressOut = () => {
-    if (!disabled) {
+    if (!disabled && !loading) {
       scale.value = withSpring(1, springConfig);
+    }
+  };
+
+  const handlePress = () => {
+    if (haptic) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    onPress?.();
+  };
+
+  const getBackgroundColor = () => {
+    if (disabled) return isDark ? "#404244" : "#E9ECEF";
+    switch (variant) {
+      case "primary":
+        return Colors.light.primary;
+      case "secondary":
+        return Colors.light.secondary;
+      case "outline":
+      case "ghost":
+        return "transparent";
+      default:
+        return Colors.light.primary;
+    }
+  };
+
+  const getTextColor = () => {
+    if (disabled) return isDark ? "#687076" : "#9CA3AF";
+    switch (variant) {
+      case "primary":
+        return "#FFFFFF";
+      case "secondary":
+        return "#1A1A1A";
+      case "outline":
+      case "ghost":
+        return theme.primary;
+      default:
+        return "#FFFFFF";
+    }
+  };
+
+  const getBorderStyle = () => {
+    if (variant === "outline") {
+      return {
+        borderWidth: 2,
+        borderColor: disabled ? (isDark ? "#404244" : "#E9ECEF") : theme.primary,
+      };
+    }
+    return {};
+  };
+
+  const getHeight = () => {
+    switch (size) {
+      case "small":
+        return 40;
+      case "medium":
+        return Spacing.buttonHeight;
+      case "large":
+        return 56;
+      default:
+        return Spacing.buttonHeight;
+    }
+  };
+
+  const getPadding = () => {
+    switch (size) {
+      case "small":
+        return Spacing.md;
+      case "medium":
+        return Spacing.lg;
+      case "large":
+        return Spacing.xl;
+      default:
+        return Spacing.lg;
     }
   };
 
   return (
     <AnimatedPressable
-      onPress={disabled ? undefined : onPress}
+      onPress={disabled || loading ? undefined : handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
-      disabled={disabled}
+      disabled={disabled || loading}
       style={[
         styles.button,
         {
-          backgroundColor: theme.link,
-          opacity: disabled ? 0.5 : 1,
+          backgroundColor: getBackgroundColor(),
+          height: getHeight(),
+          paddingHorizontal: getPadding(),
+          width: fullWidth ? "100%" : "auto",
         },
+        getBorderStyle(),
         style,
         animatedStyle,
       ]}
     >
-      <ThemedText
-        type="body"
-        style={[styles.buttonText, { color: theme.buttonText }]}
-      >
-        {children}
-      </ThemedText>
+      {loading ? (
+        <ActivityIndicator color={getTextColor()} size="small" />
+      ) : (
+        <ThemedText type="button" style={{ color: getTextColor() }}>
+          {children}
+        </ThemedText>
+      )}
     </AnimatedPressable>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    height: Spacing.buttonHeight,
-    borderRadius: BorderRadius.full,
+    borderRadius: BorderRadius.sm,
     alignItems: "center",
     justifyContent: "center",
-  },
-  buttonText: {
-    fontWeight: "600",
+    flexDirection: "row",
   },
 });
