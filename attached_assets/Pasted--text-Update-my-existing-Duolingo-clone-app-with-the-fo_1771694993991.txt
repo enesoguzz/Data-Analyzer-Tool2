@@ -1,0 +1,33 @@
+```text
+Update my existing Duolingo-clone app with the following changes (deliver working code, not suggestions). Keep everything in Turkish (all UI text, labels, messages, errors). Do not introduce English text anywhere in the UI.
+
+1) UI / Visual Fixes
+- Improve the overall look to be modern, clean, mobile-first, and responsive.
+- Use a Duolingo-like but original style (green-forward palette), rounded buttons, card-based layout for lessons, consistent spacing, and readable modern typography.
+- Add subtle interaction feedback (hover/press states, small transitions).
+- Ensure layouts don’t break on small screens.
+
+2) Authentication (Login + Register)
+- Add a complete authentication flow:
+  - Screens/pages: “Giriş Yap” and “Kayıt Ol”
+  - Register fields: “Ad Soyad”, “E-posta”, “Şifre”
+  - Login fields: “E-posta”, “Şifre”
+- Users must NOT access main lesson screens unless logged in (route/page guard).
+- After login, show the user name on the top area and include a “Çıkış Yap” action.
+- Persist session (use localStorage/sessionStorage or the project’s existing backend/auth if already present). If no backend exists, implement a simple local mock auth that still behaves correctly (register -> login -> guarded access).
+
+3) Grade Switching (1–12)
+- Add a prominent “Sınıf Değiştir” button on the main/home screen.
+- When pressed, open a selector (modal/dropdown) to choose grades 1 through 12 (display as “1. Sınıf” … “12. Sınıf”).
+- Store the selected grade in app state and persist it in localStorage.
+- Update lesson/content listing based on the selected grade (you can generate or map sample content per grade if real content isn’t available).
+- Changing the grade should immediately refresh the visible content and show the currently selected grade in the UI.
+
+4) App Structure / Quality
+- Keep code clean, modular, and readable; refactor into components where appropriate.
+- Remove dead code and fix any existing styling/layout issues.
+- Add a simple navbar/top bar (Turkish labels), a small profile icon area, and a loading state where needed.
+- Ensure the app runs without errors and all flows work end-to-end: register -> login -> access -> grade switch -> logout -> blocked access when logged out.
+
+Output: Provide the full updated code (and clearly indicate which files were changed/added if the project is multi-file).
+```

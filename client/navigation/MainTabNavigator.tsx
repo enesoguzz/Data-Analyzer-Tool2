@@ -10,7 +10,7 @@ import ProfileScreen from "@/screens/ProfileScreen";
 import { HeaderTitle } from "@/components/HeaderTitle";
 import { useTheme } from "@/hooks/useTheme";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
-import { Colors } from "@/constants/theme";
+import { Colors, Spacing } from "@/constants/theme";
 
 export type MainTabParamList = {
   PathTab: undefined;
@@ -31,6 +31,10 @@ export default function MainTabNavigator() {
         ...screenOptions,
         tabBarActiveTintColor: Colors.light.primary,
         tabBarInactiveTintColor: theme.tabIconDefault,
+        tabBarLabelStyle: {
+          fontFamily: "Nunito_600SemiBold",
+          fontSize: 12,
+        },
         tabBarStyle: {
           position: "absolute",
           backgroundColor: Platform.select({
@@ -55,10 +59,10 @@ export default function MainTabNavigator() {
         name="PathTab"
         component={PathScreen}
         options={{
-          title: "Yol",
+          title: "Dersler",
           headerTitle: () => <HeaderTitle title="BilgiYolu" />,
           tabBarIcon: ({ color, size }) => (
-            <Feather name="map" size={size} color={color} />
+            <Feather name="book-open" size={size} color={color} />
           ),
         }}
       />

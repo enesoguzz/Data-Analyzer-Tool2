@@ -3,9 +3,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getSubjectsForGrade, Subject } from "@/data/curriculum";
 
 interface UserData {
-  grade: number | null;
-  displayName: string;
-  avatarIndex: number;
+  grade: number;
   completedUnits: string[];
   xp: number;
   streak: number;
@@ -13,13 +11,10 @@ interface UserData {
 }
 
 interface AppContextType {
-  isOnboarded: boolean;
   userData: UserData;
   subjects: Subject[];
   selectedSubjectId: string | null;
   setGrade: (grade: number) => Promise<void>;
-  setDisplayName: (name: string) => Promise<void>;
-  setAvatarIndex: (index: number) => Promise<void>;
   setSelectedSubjectId: (id: string) => void;
   completeUnit: (unitId: string, earnedXp: number) => Promise<void>;
   updateStreak: () => Promise<void>;
@@ -28,9 +23,7 @@ interface AppContextType {
 }
 
 const defaultUserData: UserData = {
-  grade: null,
-  displayName: "Öğrenci",
-  avatarIndex: 0,
+  grade: 1,
   completedUnits: [],
   xp: 0,
   streak: 0,
@@ -46,8 +39,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const isOnboarded = userData.grade !== null;
-  const subjects = userData.grade ? getSubjectsForGrade(userData.grade) : [];
+  const subjects = getSubjectsForGrade(userData.grade);
 
   useEffect(() => {
     loadUserData();
@@ -67,7 +59,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setUserData({ ...defaultUserData, ...parsed });
       }
     } catch (error) {
-      console.error("Failed to load user data:", error);
+      console.error("Kullanıcı verileri yüklenemedi:", error);
     } finally {
       setIsLoading(false);
     }
@@ -78,28 +70,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       setUserData(data);
     } catch (error) {
-      console.error("Failed to save user data:", error);
+      console.error("Kullanıcı verileri kaydedilemedi:", error);
     }
   };
 
   const setGrade = async (grade: number) => {
     const newData = { ...userData, grade };
     await saveUserData(newData);
-  };
-
-  const setDisplayName = async (name: string) => {
-    const newData = { ...userData, displayName: name };
-    await saveUserData(newData);
-  };
-
-  const setAvatarIndex = async (index: number) => {
-    const newData = { ...userData, avatarIndex: index };
-    await saveUserData(newData);
+    setSelectedSubjectId(null);
   };
 
   const completeUnit = async (unitId: string, earnedXp: number) => {
     if (userData.completedUnits.includes(unitId)) return;
-    
+
     const newData = {
       ...userData,
       completedUnits: [...userData.completedUnits, unitId],
@@ -111,15 +94,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const updateStreak = async () => {
     const today = new Date().toDateString();
     const lastActive = userData.lastActiveDate;
-    
+
     let newStreak = userData.streak;
-    
+
     if (lastActive) {
       const lastDate = new Date(lastActive);
       const todayDate = new Date(today);
       const diffTime = todayDate.getTime() - lastDate.getTime();
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-      
+
       if (diffDays === 1) {
         newStreak += 1;
       } else if (diffDays > 1) {
@@ -128,7 +111,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } else {
       newStreak = 1;
     }
-    
+
     const newData = {
       ...userData,
       streak: newStreak,
@@ -138,20 +121,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const resetProgress = async () => {
-    await saveUserData(defaultUserData);
+    const resetData = { ...defaultUserData, grade: userData.grade };
+    await saveUserData(resetData);
     setSelectedSubjectId(null);
   };
 
   return (
     <AppContext.Provider
       value={{
-        isOnboarded,
         userData,
         subjects,
         selectedSubjectId,
         setGrade,
-        setDisplayName,
-        setAvatarIndex,
         setSelectedSubjectId,
         completeUnit,
         updateStreak,
