@@ -11,6 +11,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { EmptyState } from "@/components/EmptyState";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius, Shadows, Colors } from "@/constants/theme";
 
 export default function ProgressScreen() {
@@ -19,6 +20,7 @@ export default function ProgressScreen() {
   const tabBarHeight = useBottomTabBarHeight();
   const { theme, isDark } = useTheme();
   const { userData, subjects } = useApp();
+  const { user } = useAuth();
 
   const hasProgress = userData.xp > 0 || userData.completedUnits.length > 0;
 
@@ -27,7 +29,7 @@ export default function ProgressScreen() {
       <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
         <EmptyState
           image={require("../../assets/images/empty-progress.png")}
-          title="Henüz ilerleme yok"
+          title="Henuz ilerleme yok"
           description="Derslerini tamamlayarak ilerlemeni takip edebilirsin."
         />
       </View>
@@ -54,10 +56,10 @@ export default function ProgressScreen() {
     >
       <Animated.View entering={FadeInUp.delay(100).springify()}>
         <ThemedText type="h1" style={styles.greeting}>
-          Merhaba, {userData.displayName}!
+          Merhaba, {user?.fullName || "Kullanici"}!
         </ThemedText>
         <ThemedText type="body" style={[styles.subtitle, { color: theme.textSecondary }]}>
-          İşte öğrenme yolculuğundaki ilerleme durumun.
+          Iste ogrenme yolculugundaki ilerleme durumun.
         </ThemedText>
       </Animated.View>
 
@@ -73,7 +75,7 @@ export default function ProgressScreen() {
         <StatCard
           icon="trending-up"
           label="Seri"
-          value={`${userData.streak} gün`}
+          value={`${userData.streak} gun`}
           color={Colors.light.primary}
           index={1}
         />
@@ -83,12 +85,12 @@ export default function ProgressScreen() {
         entering={FadeInUp.delay(300).springify()}
         style={[
           styles.progressCard,
-          { backgroundColor: isDark ? "#2A2C2E" : "#FFFFFF" },
+          { backgroundColor: isDark ? theme.cardBg : "#FFFFFF" },
           Shadows.card,
         ]}
       >
         <View style={styles.progressHeader}>
-          <ThemedText type="h3">Genel İlerleme</ThemedText>
+          <ThemedText type="h3">Genel Ilerleme</ThemedText>
           <ThemedText type="h3" style={{ color: Colors.light.accent }}>
             %{completedPercent}
           </ThemedText>
@@ -99,15 +101,15 @@ export default function ProgressScreen() {
           fillColor={Colors.light.accent}
         />
         <ThemedText type="small" style={[styles.progressSubtext, { color: theme.textSecondary }]}>
-          {userData.completedUnits.length} / {totalUnits} ünite tamamlandı
+          {userData.completedUnits.length} / {totalUnits} unite tamamlandi
         </ThemedText>
       </Animated.View>
 
       <Animated.View entering={FadeInUp.delay(400).springify()}>
         <ThemedText type="h2" style={styles.sectionTitle}>
-          Ders İlerlemeleri
+          Ders Ilerlemeleri
         </ThemedText>
-        {subjects.map((subject, index) => {
+        {subjects.map((subject) => {
           const subjectUnits = userData.completedUnits.filter((u) => u.startsWith(subject.id.slice(0, 2)));
           const subjectPercent = Math.round((subjectUnits.length / 5) * 100);
           const subjectColor = Colors.light[subject.color as keyof typeof Colors.light] as string;
@@ -117,7 +119,7 @@ export default function ProgressScreen() {
               key={subject.id}
               style={[
                 styles.subjectProgress,
-                { backgroundColor: isDark ? "#2A2C2E" : "#FFFFFF" },
+                { backgroundColor: isDark ? theme.cardBg : "#FFFFFF" },
                 Shadows.card,
               ]}
             >

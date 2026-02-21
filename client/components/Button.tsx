@@ -25,6 +25,7 @@ interface ButtonProps {
   size?: ButtonSize;
   fullWidth?: boolean;
   haptic?: boolean;
+  testID?: string;
 }
 
 const springConfig: WithSpringConfig = {
@@ -47,6 +48,7 @@ export function Button({
   size = "medium",
   fullWidth = true,
   haptic = true,
+  testID,
 }: ButtonProps) {
   const { theme, isDark } = useTheme();
   const scale = useSharedValue(1);
@@ -146,6 +148,7 @@ export function Button({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled || loading}
+      testID={testID}
       style={[
         styles.button,
         {

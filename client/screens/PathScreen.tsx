@@ -1,5 +1,5 @@
-import React from "react";
-import { View, StyleSheet, ScrollView, FlatList } from "react-native";
+import React, { useState } from "react";
+import { View, StyleSheet, ScrollView, FlatList, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -7,14 +7,16 @@ import { useNavigation, CompositeNavigationProp } from "@react-navigation/native
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { BottomTabNavigationProp } from "@react-navigation/bottom-tabs";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { Feather } from "@expo/vector-icons";
 
 import { ThemedText } from "@/components/ThemedText";
 import { SubjectPill } from "@/components/SubjectPill";
 import { UnitNode } from "@/components/UnitNode";
 import { EmptyState } from "@/components/EmptyState";
+import { GradeSwitcherModal } from "@/components/GradeSwitcherModal";
 import { useTheme } from "@/hooks/useTheme";
 import { useApp } from "@/contexts/AppContext";
-import { Spacing } from "@/constants/theme";
+import { Spacing, Colors, BorderRadius, Shadows } from "@/constants/theme";
 import { getUnitsForSubject, subjects as allSubjects } from "@/data/curriculum";
 import { RootStackParamList } from "@/navigation/RootStackNavigator";
 import { MainTabParamList } from "@/navigation/MainTabNavigator";
@@ -28,14 +30,17 @@ export default function PathScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const navigation = useNavigation<NavigationProp>();
   const {
     userData,
     subjects,
     selectedSubjectId,
     setSelectedSubjectId,
+    setGrade,
   } = useApp();
+
+  const [gradeModalVisible, setGradeModalVisible] = useState(false);
 
   const selectedSubject = subjects.find((s) => s.id === selectedSubjectId);
   const units = selectedSubjectId && userData.grade
@@ -52,8 +57,8 @@ export default function PathScreen() {
       <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
         <EmptyState
           image={require("../../assets/images/empty-path.png")}
-          title="Henüz ders yok"
-          description="Bir sınıf seçerek derslerini görüntüleyebilirsin."
+          title="Henuz ders yok"
+          description="Bir sinif secerek derslerini goruntuleyebilirsin."
         />
       </View>
     );
@@ -62,20 +67,35 @@ export default function PathScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
       <Animated.View entering={FadeIn} style={[styles.subjectSelector, { top: headerHeight }]}>
-        <FlatList
-          data={subjects}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.subjectList}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <SubjectPill
-              subject={item}
-              isSelected={item.id === selectedSubjectId}
-              onPress={() => setSelectedSubjectId(item.id)}
-            />
-          )}
-        />
+        <View style={styles.subjectRow}>
+          <Pressable
+            onPress={() => setGradeModalVisible(true)}
+            style={[
+              styles.gradePill,
+              { backgroundColor: Colors.light.primary },
+            ]}
+            testID="button-grade-switch"
+          >
+            <Feather name="layers" size={14} color="#FFFFFF" />
+            <ThemedText type="small" style={styles.gradePillText}>
+              {userData.grade}. Sinif
+            </ThemedText>
+          </Pressable>
+          <FlatList
+            data={subjects}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.subjectList}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <SubjectPill
+                subject={item}
+                isSelected={item.id === selectedSubjectId}
+                onPress={() => setSelectedSubjectId(item.id)}
+              />
+            )}
+          />
+        </View>
       </Animated.View>
 
       <ScrollView
@@ -94,7 +114,7 @@ export default function PathScreen() {
           <View style={styles.header}>
             <ThemedText type="h2">{selectedSubject.name}</ThemedText>
             <ThemedText type="small" style={{ color: theme.textSecondary }}>
-              {userData.grade}. Sınıf
+              {userData.grade}. Sinif
             </ThemedText>
           </View>
         ) : null}
@@ -121,6 +141,13 @@ export default function PathScreen() {
           })}
         </View>
       </ScrollView>
+
+      <GradeSwitcherModal
+        visible={gradeModalVisible}
+        currentGrade={userData.grade}
+        onSelect={setGrade}
+        onClose={() => setGradeModalVisible(false)}
+      />
     </View>
   );
 }
@@ -136,8 +163,26 @@ const styles = StyleSheet.create({
     zIndex: 10,
     paddingVertical: Spacing.sm,
   },
+  subjectRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: Spacing.lg,
+  },
+  gradePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.full,
+    gap: Spacing.xs,
+    marginRight: Spacing.sm,
+  },
+  gradePillText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
   subjectList: {
-    paddingHorizontal: Spacing.lg,
+    paddingRight: Spacing.lg,
   },
   scrollView: {
     flex: 1,
